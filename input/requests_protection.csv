@@ -1,0 +1,11 @@
+request_id,segment_id,offset,access_mode,caller_mode,note
+P01,0,100,W,USER,Vi phạm quyền: ghi vào CODE (R-X)
+P02,1,50,X,USER,Vi phạm quyền: thực thi DATA (RW-)
+P03,3,200,X,USER,Vi phạm quyền: thực thi HEAP (RW-)
+P04,4,10,W,USER,Vi phạm quyền: ghi vào SHARED_RO (R--)
+P05,5,16,R,USER,Vi phạm đặc quyền: USER đọc KERNEL_DATA
+P06,6,10,R,USER,Segment invalid (valid=0) bị swap out
+P07,9,0,R,USER,Segment 9 không tồn tại trong bảng
+P08,-2,10,R,USER,Segment ID âm không hợp lệ
+P09,0,abc,R,USER,Sai định dạng offset (không phải số nguyên)
+P10,0,10,Z,USER,Chế độ truy cập Z không hợp lệ

@@ -1,0 +1,6 @@
+segment_id,name,base,limit,permissions,valid,privilege
+0,CODE,1400,1000,R-X,1,USER
+1,DATA_OVERLAP,1800,800,RW-,1,USER
+2,STACK,4300,400,RW-,1,USER
+3,HEAP,4600,900,RW-,1,USER
+9,BAD_OORAM,7900,600,RW-,1,USER
