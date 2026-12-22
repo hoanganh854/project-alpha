@@ -1,0 +1,11 @@
+request_id,segment_id,offset,access_mode,caller_mode,note
+B01,0,0,R,USER,Biên dưới hợp lệ (offset=0)
+B02,0,999,X,USER,Biên trên hợp lệ (offset=limit-1=999)
+B03,0,1000,R,USER,Lỗi off-by-one (offset=limit=1000)
+B04,1,399,W,USER,Byte cuối hợp lệ của DATA (6300+399=6699)
+B05,1,400,W,USER,Lỗi biên trên DATA (offset=limit=400)
+B06,3,1099,W,USER,Byte cuối của HEAP liền kề STACK (4299)
+B07,3,1100,W,USER,Off-by-one HEAP chạm đầu STACK (phải chặn)
+B08,7,0,R,USER,Segment rỗng limit=0 nên offset=0 cũng lỗi
+B09,2,-1,R,USER,Offset âm phải bị từ chối rõ ràng
+B10,0,1001,R,USER,Vượt biên 2 byte (offset=limit+1)

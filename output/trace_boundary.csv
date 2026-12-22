@@ -1,0 +1,11 @@
+request_id,segment_id,offset,access_mode,caller_mode,status,fault_code,segment_name,base,limit,permissions,physical_address,physical_address_hex,message
+B01,0,0,R,USER,OK,OK,CODE,1400,1000,R-X,1400,0x578,"Dịch thành công: <0, 0> (R) -> PA=1400 (0x578) trong CODE."
+B02,0,999,X,USER,OK,OK,CODE,1400,1000,R-X,2399,0x95F,"Dịch thành công: <0, 999> (X) -> PA=2399 (0x95F) trong CODE."
+B03,0,1000,R,USER,FAULT,SEGMENT_FAULT_BOUNDS,CODE,1400,1000,R-X,,,Segmentation Fault (Bounds): Lỗi biên off-by-one: offset=1000 == limit=1000 (vùng hợp lệ là 0..999).
+B04,1,399,W,USER,OK,OK,DATA,6300,400,RW-,6699,0x1A2B,"Dịch thành công: <1, 399> (W) -> PA=6699 (0x1A2B) trong DATA."
+B05,1,400,W,USER,FAULT,SEGMENT_FAULT_BOUNDS,DATA,6300,400,RW-,,,Segmentation Fault (Bounds): Lỗi biên off-by-one: offset=400 == limit=400 (vùng hợp lệ là 0..399).
+B06,3,1099,W,USER,OK,OK,HEAP,3200,1100,RW-,4299,0x10CB,"Dịch thành công: <3, 1099> (W) -> PA=4299 (0x10CB) trong HEAP."
+B07,3,1100,W,USER,FAULT,SEGMENT_FAULT_BOUNDS,HEAP,3200,1100,RW-,,,Segmentation Fault (Bounds): Lỗi biên off-by-one: offset=1100 == limit=1100 (vùng hợp lệ là 0..1099).
+B08,7,0,R,USER,FAULT,SEGMENT_FAULT_BOUNDS,EMPTY_SEG,7800,0,RW-,,,"Segmentation Fault (Bounds): Segment 7 (EMPTY_SEG) có limit=0 (rỗng), mọi offset đều vượt biên."
+B09,2,-1,R,USER,FAULT,INVALID_ADDRESS_FORMAT,,,,,,,offset âm (-1) không hợp lệ; phải thỏa 0 <= offset < limit.
+B10,0,1001,R,USER,FAULT,SEGMENT_FAULT_BOUNDS,CODE,1400,1000,R-X,,,Segmentation Fault (Bounds): offset=1001 >= limit=1000 (vượt quá 2 byte ngoài vùng hợp lệ 0..999).

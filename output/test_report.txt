@@ -1,0 +1,20 @@
+test_csv_roundtrip_and_validation (test_oracle.TestCsvAndApi.test_csv_roundtrip_and_validation) ... ok
+test_http_api_endpoints (test_oracle.TestCsvAndApi.test_http_api_endpoints) ... ok
+test_contiguous_segments_do_not_overlap (test_oracle.TestMemoryLayoutAndOverlap.test_contiguous_segments_do_not_overlap) ... ok
+test_duplicate_segment_id_rejected (test_oracle.TestMemoryLayoutAndOverlap.test_duplicate_segment_id_rejected) ... ok
+test_normal_memory_partition_invariant (test_oracle.TestMemoryLayoutAndOverlap.test_normal_memory_partition_invariant) ... ok
+test_overlap_detection_and_strict_rejection (test_oracle.TestMemoryLayoutAndOverlap.test_overlap_detection_and_strict_rejection) ... ok
+test_boundary_dataset_and_off_by_one (test_oracle.TestSegmentationOracle.test_boundary_dataset_and_off_by_one) ... ok
+test_check_ordering_precedence (test_oracle.TestSegmentationOracle.test_check_ordering_precedence)
+Verify privilege precedes bounds, and bounds precedes permission check. ... ok
+test_normal_dataset_matches_hand_oracle (test_oracle.TestSegmentationOracle.test_normal_dataset_matches_hand_oracle) ... ok
+test_physical_ram_upper_bound_fault (test_oracle.TestSegmentationOracle.test_physical_ram_upper_bound_fault)
+Diagnostic table with segment extending beyond RAM blocks PA >= ram_size. ... ok
+test_protection_and_error_handling_dataset (test_oracle.TestSegmentationOracle.test_protection_and_error_handling_dataset) ... ok
+test_randomized_equivalence_oracle_dict_vs_linear (test_oracle.TestSegmentationOracle.test_randomized_equivalence_oracle_dict_vs_linear)
+Cross-check 500 deterministic random queries against oracle + both lookup strategies. ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.597s
+
+OK

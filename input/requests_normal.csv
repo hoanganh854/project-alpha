@@ -1,0 +1,9 @@
+request_id,segment_id,offset,access_mode,caller_mode,note
+N01,0,0,X,USER,Lệnh đầu tiên của segment CODE
+N02,0,219,R,USER,Đọc hằng số trong CODE
+N03,1,150,W,USER,Ghi biến toàn cục trong DATA
+N04,2,320,R,USER,Đọc biến cục bộ trên STACK
+N05,3,1024,W,USER,Ghi vùng nhớ động HEAP
+N06,4,512,R,USER,Đọc thư viện chia sẻ SHARED_RO
+N07,5,64,W,KERNEL,Nhân HĐH ghi vùng KERNEL_DATA
+N08,0,0x100,X,USER,Hỗ trợ địa chỉ offset dạng hex 0x100=256

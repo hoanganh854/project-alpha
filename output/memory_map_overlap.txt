@@ -1,0 +1,13 @@
+=== BẢN ĐỒ BỘ NHỚ VẬT LÝ (RAM = 8192 bytes, STLR = 5) ===
+Đã cấp phát (merged): 2692 B (32.9%) | Trống: 5500 B | Số lỗ trống: 3 | Phân mảnh ngoài: 56.4%
+[CẢNH BÁO] Phát hiện 2 vùng chồng lấn:
+  - S0 (CODE) & S1 (DATA_OVERLAP): [1800, 2400) (600 B)
+  - S2 (STACK) & S3 (HEAP): [4600, 4700) (100 B)
+[CẢNH BÁO] Segment vượt biên RAM: [9]
+
+[    0 ..  1399] (1400 B) ░░░░░░░░░░                   FREE HOLE
+[ 1400 ..  2599] (1200 B) ▓▓▓▓▓▓▓▓                     S0+S1
+[ 2600 ..  4299] (1700 B) ░░░░░░░░░░░░                 FREE HOLE
+[ 4300 ..  5499] (1200 B) ▓▓▓▓▓▓▓▓                     S2+S3
+[ 5500 ..  7899] (2400 B) ░░░░░░░░░░░░░░░░             FREE HOLE
+[ 7900 ..  8191] ( 292 B) ██                           S9

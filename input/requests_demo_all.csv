@@ -1,0 +1,13 @@
+request_id,segment_id,offset,access_mode,caller_mode,note
+D01,0,219,X,USER,Thực thi lệnh hợp lệ trong CODE (PA=1619)
+D02,2,0,W,USER,Biên dưới hợp lệ STACK (PA=4300)
+D03,3,1099,W,USER,Biên trên hợp lệ HEAP (PA=4299)
+D04,0,1000,R,USER,Lỗi biên off-by-one CODE (offset=limit)
+D05,0,100,W,USER,Lỗi bảo vệ: cố ghi vào CODE (R-X)
+D06,3,1100,R,USER,Lỗi biên HEAP tràn sang vùng STACK
+D07,4,128,W,USER,Lỗi bảo vệ: cố ghi vào SHARED_RO (R--)
+D08,5,0,R,USER,Lỗi đặc quyền: USER truy cập KERNEL_DATA
+D09,5,0,R,KERNEL,Hợp lệ: KERNEL truy cập KERNEL_DATA (PA=0)
+D10,6,20,R,USER,Lỗi segment invalid (valid=0)
+D11,7,0,R,USER,Lỗi segment rỗng limit=0
+D12,8,10,R,USER,Lỗi segment 8 không tồn tại

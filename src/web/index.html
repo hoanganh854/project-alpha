@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OS_MEM_12 — Mô phỏng Segmentation &amp; Dịch địa chỉ logic</title>
+  <meta name="description" content="Trình mô phỏng Segmentation, dịch địa chỉ logic sang vật lý, phát hiện segmentation fault và bảo vệ vùng nhớ R/W/X theo mô hình Hệ điều hành." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f172a'/%3E%3Ctext x='16' y='20' font-family='monospace' font-size='10' font-weight='700' fill='%23ffffff' text-anchor='middle'%3EMMU%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">MMU</div>
+        <div>
+          <h1>OS_MEM_12: Segmentation &amp; Địa chỉ logic</h1>
+          <p class="subtitle">Dịch địa chỉ, phát hiện segmentation fault và minh họa bảo vệ vùng nhớ</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <label class="field-inline" for="presetSelect">
+          <span>Kịch bản</span>
+          <select id="presetSelect" aria-label="Chọn kịch bản dữ liệu mẫu"></select>
+        </label>
+        <label class="field-inline" for="ramSizeInput">
+          <span>RAM (B)</span>
+          <input id="ramSizeInput" type="number" min="64" step="64" value="8192" />
+        </label>
+        <label class="toggle-chip" for="strictModeToggle" title="Bật để chặn bảng segment có chồng lấn hoặc vượt RAM">
+          <input id="strictModeToggle" type="checkbox" />
+          <span>Strict</span>
+        </label>
+        <span id="backendStatus" class="status-dot" title="Trạng thái kết nối backend Python">API OK</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="alertBanner" class="alert-banner hidden" role="alert"></div>
+
+    <!-- KPI strip -->
+    <section class="metrics-strip" aria-label="Chỉ số bộ nhớ vật lý">
+      <div class="metric-cell">
+        <span class="metric-label">Bộ nhớ vật lý (RAM)</span>
+        <strong id="kpiRam" class="metric-value mono">8,192 B</strong>
+        <span id="kpiStlr" class="metric-hint">STLR = 8 segment</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Đã cấp phát (hợp nhất)</span>
+        <strong id="kpiAlloc" class="metric-value mono">4,924 B</strong>
+        <span id="kpiUtil" class="metric-hint">60.1% dung lượng</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Vùng trống (Free holes)</span>
+        <strong id="kpiFree" class="metric-value mono">3,268 B</strong>
+        <span id="kpiHoles" class="metric-hint">4 lỗ trống</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Phân mảnh ngoài (F_ext)</span>
+        <strong id="kpiFrag" class="metric-value mono">54.3%</strong>
+        <span id="kpiLargestHole" class="metric-hint">Lớn nhất: 1,492 B</span>
+      </div>
+      <div class="metric-cell">
+        <span class="metric-label">Cảnh báo cấu hình</span>
+        <strong id="kpiWarnings" class="metric-value mono">0</strong>
+        <span id="kpiWarningHint" class="metric-hint">Không có overlap</span>
+      </div>
+    </section>
+
+    <!-- Primary workspace -->
+    <div class="workspace-grid">
+      <!-- Left: Single Translator + Memory Map -->
+      <div class="stack">
+        <section class="panel" aria-labelledby="translatorHeading">
+          <div class="panel-header">
+            <h2 id="translatorHeading">1. Dịch địa chỉ logic (Address Translation)</h2>
+            <span class="mono panel-meta">&lt;s, d&gt; → PA = base[s] + d</span>
+          </div>
+
+          <form id="translateForm" class="translate-form">
+            <label class="field">
+              <span>Segment ID (s)</span>
+              <input id="inputSegId" type="text" value="0" placeholder="VD: 0 hoặc 0x0" required />
+            </label>
+            <label class="field">
+              <span>Offset (d)</span>
+              <input id="inputOffset" type="text" value="219" placeholder="VD: 219 hoặc 0xDB" required />
+            </label>
+            <label class="field">
+              <span>Thao tác</span>
+              <select id="inputAccess">
+                <option value="R">R — Read</option>
+                <option value="W">W — Write</option>
+                <option value="X" selected>X — Exec</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Chế độ CPU</span>
+              <select id="inputCaller">
+                <option value="USER" selected>USER (R3)</option>
+                <option value="KERNEL">KERNEL (R0)</option>
+              </select>
+            </label>
+            <div class="field field-actions">
+              <button type="submit" id="btnTranslate" class="btn btn-primary">Dịch địa chỉ</button>
+            </div>
+          </form>
+
+          <div class="quick-cases">
+            <span class="quick-label">Thử nhanh:</span>
+            <button type="button" class="chip-btn" data-quick='{"s":"0","d":"219","a":"X","c":"USER"}'>Hợp lệ (CODE)</button>
+            <button type="button" class="chip-btn" data-quick='{"s":"0","d":"1000","a":"R","c":"USER"}'>Off-by-one (d=limit)</button>
+            <button type="button" class="chip-btn" data-quick='{"s":"0","d":"100","a":"W","c":"USER"}'>Ghi CODE (R-X)</button>
+            <button type="button" class="chip-btn" data-quick='{"s":"5","d":"16","a":"R","c":"USER"}'>USER → KERNEL</button>
+            <button type="button" class="chip-btn" data-quick='{"s":"6","d":"10","a":"R","c":"USER"}'>Valid=0</button>
+            <button type="button" class="chip-btn" data-quick='{"s":"7","d":"0","a":"R","c":"USER"}'>Limit=0</button>
+          </div>
+
+          <div id="resultSummary" class="result-banner result-idle">
+            <div>
+              <div class="result-code" id="resCode">CHƯA CHẠY</div>
+              <div class="result-msg" id="resMsg">Nhập địa chỉ logic và nhấn "Dịch địa chỉ" hoặc chọn một dòng trong bảng Batch.</div>
+            </div>
+            <div class="result-pa">
+              <span class="pa-label">Địa chỉ vật lý (PA)</span>
+              <strong id="resPa" class="mono">—</strong>
+              <span id="resPaHex" class="mono pa-hex"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="mapHeading">
+          <div class="panel-header">
+            <h2 id="mapHeading">2. Bản đồ Bộ nhớ Vật lý (Physical Memory Map)</h2>
+            <div class="legend-inline">
+              <span class="legend-item"><i class="dot dot-alloc"></i>Segment</span>
+              <span class="legend-item"><i class="dot dot-free"></i>Lỗ trống</span>
+              <span class="legend-item"><i class="dot dot-overlap"></i>Chồng lấn</span>
+              <span class="legend-item"><i class="dot dot-ok"></i>PA hợp lệ</span>
+              <span class="legend-item"><i class="dot dot-fault"></i>Bị chặn</span>
+            </div>
+          </div>
+
+          <div class="memory-map-wrap">
+            <svg id="memoryMapSvg" viewBox="0 0 760 220" role="img" aria-label="Bản đồ bộ nhớ vật lý theo địa chỉ"></svg>
+            <div id="mapTooltip" class="map-tooltip hidden"></div>
+          </div>
+          <div id="mapDetails" class="map-details"></div>
+        </section>
+      </div>
+
+      <!-- Right: Step-by-step trace pipeline -->
+      <section class="panel trace-panel" aria-labelledby="traceHeading">
+        <div class="panel-header">
+          <h2 id="traceHeading">3. Pipeline kiểm tra MMU (Step-by-step Trace)</h2>
+          <span id="traceStrategyBadge" class="panel-meta mono">dict O(1)</span>
+        </div>
+        <ol id="traceList" class="trace-list">
+          <li class="trace-empty">Trace chi tiết 8 bước sẽ hiển thị tại đây sau mỗi lần dịch địa chỉ.</li>
+        </ol>
+      </section>
+    </div>
+
+    <!-- Bottom tabbed workspace: Segment Table / Batch CSV / Reference -->
+    <section class="panel tabs-panel">
+      <div class="tabs-bar" role="tablist" aria-label="Dữ liệu và kiểm chứng">
+        <button type="button" role="tab" class="tab-btn active" data-tab="batchTab" aria-selected="true">
+          Kiểm thử hàng loạt (Batch CSV)
+        </button>
+        <button type="button" role="tab" class="tab-btn" data-tab="segmentsTab" aria-selected="false">
+          Bảng Segment (STBR / STLR)
+        </button>
+        <button type="button" role="tab" class="tab-btn" data-tab="algoTab" aria-selected="false">
+          Thuật toán &amp; Invariant
+        </button>
+      </div>
+
+      <!-- Tab: Batch CSV -->
+      <div id="batchTab" class="tab-pane active" role="tabpanel">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <button type="button" id="btnRunBatch" class="btn btn-primary">Chạy lại Batch</button>
+            <label class="btn btn-secondary file-label">
+              Nạp requests CSV
+              <input id="reqCsvFile" type="file" accept=".csv,text/csv" hidden />
+            </label>
+            <button type="button" id="btnExportCsv" class="btn btn-secondary">Xuất trace CSV</button>
+          </div>
+          <div class="toolbar-right">
+            <label class="field-inline" for="filterFault">
+              <span>Lọc</span>
+              <select id="filterFault">
+                <option value="ALL">Tất cả</option>
+                <option value="OK">Chỉ OK</option>
+                <option value="FAULT">Chỉ FAULT</option>
+                <option value="SEGMENT_FAULT_BOUNDS">Bounds Fault</option>
+                <option value="PROTECTION_FAULT">Protection Fault</option>
+                <option value="PRIVILEGE_VIOLATION">Privilege Violation</option>
+                <option value="SEGMENT_INVALID">Invalid Segment</option>
+                <option value="SEGMENT_NOT_FOUND">Not Found</option>
+                <option value="INVALID_ADDRESS_FORMAT">Invalid Format</option>
+              </select>
+            </label>
+            <span id="batchSummaryPill" class="summary-pill mono">0 / 0 OK</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Địa chỉ logic &lt;s, d&gt;</th>
+                <th>Quyền</th>
+                <th>Ring</th>
+                <th>Trạng thái</th>
+                <th>Mã lỗi</th>
+                <th>Segment</th>
+                <th>PA (Dec / Hex)</th>
+                <th>Giải thích</th>
+              </tr>
+            </thead>
+            <tbody id="batchTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab: Segment Table CRUD -->
+      <div id="segmentsTab" class="tab-pane" role="tabpanel">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <label class="btn btn-secondary file-label">
+              Nạp segments CSV
+              <input id="segCsvFile" type="file" accept=".csv,text/csv" hidden />
+            </label>
+            <button type="button" id="btnResetPreset" class="btn btn-secondary">Khôi phục kịch bản mẫu</button>
+          </div>
+          <div class="toolbar-right">
+            <label class="field-inline" for="lookupStrategy">
+              <span>Tra cứu</span>
+              <select id="lookupStrategy">
+                <option value="dict" selected>dict — O(1) trung bình</option>
+                <option value="linear">linear — O(S) tuần tự</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Tên</th>
+                <th>Base</th>
+                <th>Limit</th>
+                <th>Cuối (base+limit-1)</th>
+                <th>Quyền</th>
+                <th>Valid</th>
+                <th>Ring</th>
+                <th>Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="segmentTableBody"></tbody>
+          </table>
+        </div>
+
+        <form id="addSegmentForm" class="add-seg-form">
+          <h3>Thêm hoặc cập nhật segment</h3>
+          <div class="add-seg-grid">
+            <label class="field"><span>ID</span><input id="segNewId" type="number" min="0" value="8" required /></label>
+            <label class="field"><span>Tên</span><input id="segNewName" type="text" value="EXTRA" required /></label>
+            <label class="field"><span>Base</span><input id="segNewBase" type="number" min="0" value="2500" required /></label>
+            <label class="field"><span>Limit</span><input id="segNewLimit" type="number" min="0" value="500" required /></label>
+            <label class="field"><span>Quyền (RWX)</span><input id="segNewPerm" type="text" value="RW-" maxlength="3" required /></label>
+            <label class="field">
+              <span>Valid</span>
+              <select id="segNewValid">
+                <option value="1" selected>1 (Valid)</option>
+                <option value="0">0 (Invalid)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Ring</span>
+              <select id="segNewPriv">
+                <option value="USER" selected>USER</option>
+                <option value="KERNEL">KERNEL</option>
+              </select>
+            </label>
+            <div class="field field-actions">
+              <button type="submit" class="btn btn-primary">Lưu segment</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab: Algorithm Reference -->
+      <div id="algoTab" class="tab-pane" role="tabpanel">
+        <div class="algo-grid">
+          <div>
+            <h3>Thứ tự kiểm tra tất định (Deterministic Pipeline)</h3>
+            <pre class="code-block">function TRANSLATE(table, s, d, access, caller):
+  1. Kiểm tra định dạng s, d nguyên và s >= 0, d >= 0
+     -> sai: FAULT(INVALID_ADDRESS_FORMAT)
+  2. Tra cứu entry = table.lookup(s)        // O(1) dict hoặc O(S) linear
+     -> None: FAULT(SEGMENT_NOT_FOUND)
+  3. Kiểm tra entry.valid == True
+     -> sai: FAULT(SEGMENT_INVALID)
+  4. Kiểm tra đặc quyền: !(caller==USER && entry.priv==KERNEL)
+     -> sai: FAULT(PRIVILEGE_VIOLATION)
+  5. Kiểm tra giới hạn nghiêm ngặt: 0 &lt;= d &lt; entry.limit
+     -> sai: FAULT(SEGMENT_FAULT_BOUNDS)    // bắt cả off-by-one d == limit
+  6. Kiểm tra mặt nạ quyền: access in entry.permissions
+     -> sai: FAULT(PROTECTION_FAULT)
+  7. Tính địa chỉ vật lý: PA = entry.base + d
+  8. Kiểm tra RAM: PA &lt; table.physical_memory_size
+     -> sai: FAULT(PHYSICAL_OUT_OF_BOUNDS)
+  return OK(PA)</pre>
+          </div>
+          <div>
+            <h3>Bất biến (Invariants) &amp; Chỉ số</h3>
+            <ul class="clean-list">
+              <li><strong>Fail-closed:</strong> Mọi kết quả <code>FAULT</code> đều trả về <code>physical_address = None</code>; giá trị <code>candidate_address</code> chỉ phục vụ minh họa trên bản đồ.</li>
+              <li><strong>Biên nửa mở:</strong> Segment chiếm khoảng vật lý <code>[base, base + limit)</code>. Nếu <code>limit = 0</code> thì không tồn tại offset hợp lệ.</li>
+              <li><strong>An toàn đặc quyền:</strong> Kiểm tra <code>valid</code> và <code>privilege</code> trước <code>bounds</code> để tránh rò rỉ thông tin kích thước vùng nhớ kernel.</li>
+              <li><strong>Phân mảnh ngoài:</strong> <code>F_ext = 1 - (largest_free_hole / total_free_bytes)</code> khi <code>total_free_bytes &gt; 0</code>.</li>
+              <li><strong>Phân vùng RAM:</strong> Tổng độ dài các khoảng đã hợp nhất (<code>merged_intervals</code>) cộng tổng các lỗ trống (<code>free_intervals</code>) luôn bằng <code>physical_memory_size</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>OS_MEM_12 — Bộ mô phỏng Segmentation &amp; Địa chỉ logic</span>
+    <span>Python stdlib core + REST API + Vanilla HTML/CSS/JS</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

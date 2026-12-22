@@ -1,0 +1,43 @@
+"""OS_MEM_12: Segmentation and Logical Address Translation simulator package."""
+
+from .segmentation_core import (
+    AccessMode,
+    FaultCode,
+    MemoryAnalysis,
+    MemoryInterval,
+    MemoryOverlap,
+    PrivilegeLevel,
+    SegmentEntry,
+    SegmentTable,
+    SegmentTableError,
+    TraceStep,
+    TranslationRequest,
+    TranslationResult,
+    analyze_memory_map,
+    detect_overlaps,
+    normalize_permissions,
+    parse_int_flexible,
+    translate_address,
+    translate_batch,
+)
+
+__all__ = [
+    "AccessMode",
+    "FaultCode",
+    "MemoryAnalysis",
+    "MemoryInterval",
+    "MemoryOverlap",
+    "PrivilegeLevel",
+    "SegmentEntry",
+    "SegmentTable",
+    "SegmentTableError",
+    "TraceStep",
+    "TranslationRequest",
+    "TranslationResult",
+    "analyze_memory_map",
+    "detect_overlaps",
+    "normalize_permissions",
+    "parse_int_flexible",
+    "translate_address",
+    "translate_batch",
+]
