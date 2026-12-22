@@ -1,0 +1,9 @@
+request_id,segment_id,offset,access_mode,caller_mode,status,fault_code,segment_name,base,limit,permissions,physical_address,physical_address_hex,message
+N01,0,0,X,USER,OK,OK,CODE,1400,1000,R-X,1400,0x578,"Dịch thành công: <0, 0> (X) -> PA=1400 (0x578) trong CODE."
+N02,0,219,R,USER,OK,OK,CODE,1400,1000,R-X,1619,0x653,"Dịch thành công: <0, 219> (R) -> PA=1619 (0x653) trong CODE."
+N03,1,150,W,USER,OK,OK,DATA,6300,400,RW-,6450,0x1932,"Dịch thành công: <1, 150> (W) -> PA=6450 (0x1932) trong DATA."
+N04,2,320,R,USER,OK,OK,STACK,4300,400,RW-,4620,0x120C,"Dịch thành công: <2, 320> (R) -> PA=4620 (0x120C) trong STACK."
+N05,3,1024,W,USER,OK,OK,HEAP,3200,1100,RW-,4224,0x1080,"Dịch thành công: <3, 1024> (W) -> PA=4224 (0x1080) trong HEAP."
+N06,4,512,R,USER,OK,OK,SHARED_RO,4700,1000,R--,5212,0x145C,"Dịch thành công: <4, 512> (R) -> PA=5212 (0x145C) trong SHARED_RO."
+N07,5,64,W,KERNEL,OK,OK,KERNEL_DATA,0,1024,RW-,64,0x40,"Dịch thành công: <5, 64> (W) -> PA=64 (0x40) trong KERNEL_DATA."
+N08,0,256,X,USER,OK,OK,CODE,1400,1000,R-X,1656,0x678,"Dịch thành công: <0, 256> (X) -> PA=1656 (0x678) trong CODE."

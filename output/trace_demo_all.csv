@@ -1,0 +1,13 @@
+request_id,segment_id,offset,access_mode,caller_mode,status,fault_code,segment_name,base,limit,permissions,physical_address,physical_address_hex,message
+D01,0,219,X,USER,OK,OK,CODE,1400,1000,R-X,1619,0x653,"Dịch thành công: <0, 219> (X) -> PA=1619 (0x653) trong CODE."
+D02,2,0,W,USER,OK,OK,STACK,4300,400,RW-,4300,0x10CC,"Dịch thành công: <2, 0> (W) -> PA=4300 (0x10CC) trong STACK."
+D03,3,1099,W,USER,OK,OK,HEAP,3200,1100,RW-,4299,0x10CB,"Dịch thành công: <3, 1099> (W) -> PA=4299 (0x10CB) trong HEAP."
+D04,0,1000,R,USER,FAULT,SEGMENT_FAULT_BOUNDS,CODE,1400,1000,R-X,,,Segmentation Fault (Bounds): Lỗi biên off-by-one: offset=1000 == limit=1000 (vùng hợp lệ là 0..999).
+D05,0,100,W,USER,FAULT,PROTECTION_FAULT,CODE,1400,1000,R-X,,,"Protection Fault: Segment 0 (CODE) có quyền R-X, không cho phép thao tác WRITE (Ghi)."
+D06,3,1100,R,USER,FAULT,SEGMENT_FAULT_BOUNDS,HEAP,3200,1100,RW-,,,Segmentation Fault (Bounds): Lỗi biên off-by-one: offset=1100 == limit=1100 (vùng hợp lệ là 0..1099).
+D07,4,128,W,USER,FAULT,PROTECTION_FAULT,SHARED_RO,4700,1000,R--,,,"Protection Fault: Segment 4 (SHARED_RO) có quyền R--, không cho phép thao tác WRITE (Ghi)."
+D08,5,0,R,USER,FAULT,PRIVILEGE_VIOLATION,KERNEL_DATA,0,1024,RW-,,,Privilege Violation: Tiến trình USER không được phép truy cập Segment 5 (KERNEL_DATA) có đặc quyền KERNEL.
+D09,5,0,R,KERNEL,OK,OK,KERNEL_DATA,0,1024,RW-,0,0x0,"Dịch thành công: <5, 0> (R) -> PA=0 (0x0) trong KERNEL_DATA."
+D10,6,20,R,USER,FAULT,SEGMENT_INVALID,SWAPPED_OUT,7200,500,RW-,,,Segmentation Fault: Segment 6 (SWAPPED_OUT) đang ở trạng thái invalid (valid=0).
+D11,7,0,R,USER,FAULT,SEGMENT_FAULT_BOUNDS,EMPTY_SEG,7800,0,RW-,,,"Segmentation Fault (Bounds): Segment 7 (EMPTY_SEG) có limit=0 (rỗng), mọi offset đều vượt biên."
+D12,8,10,R,USER,FAULT,SEGMENT_NOT_FOUND,,,,,,,Segmentation Fault: Không tìm thấy Segment 8 trong bảng segment (STLR=8).

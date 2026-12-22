@@ -1,0 +1,11 @@
+request_id,segment_id,offset,access_mode,caller_mode,status,fault_code,segment_name,base,limit,permissions,physical_address,physical_address_hex,message
+P01,0,100,W,USER,FAULT,PROTECTION_FAULT,CODE,1400,1000,R-X,,,"Protection Fault: Segment 0 (CODE) có quyền R-X, không cho phép thao tác WRITE (Ghi)."
+P02,1,50,X,USER,FAULT,PROTECTION_FAULT,DATA,6300,400,RW-,,,"Protection Fault: Segment 1 (DATA) có quyền RW-, không cho phép thao tác EXEC (Thực thi)."
+P03,3,200,X,USER,FAULT,PROTECTION_FAULT,HEAP,3200,1100,RW-,,,"Protection Fault: Segment 3 (HEAP) có quyền RW-, không cho phép thao tác EXEC (Thực thi)."
+P04,4,10,W,USER,FAULT,PROTECTION_FAULT,SHARED_RO,4700,1000,R--,,,"Protection Fault: Segment 4 (SHARED_RO) có quyền R--, không cho phép thao tác WRITE (Ghi)."
+P05,5,16,R,USER,FAULT,PRIVILEGE_VIOLATION,KERNEL_DATA,0,1024,RW-,,,Privilege Violation: Tiến trình USER không được phép truy cập Segment 5 (KERNEL_DATA) có đặc quyền KERNEL.
+P06,6,10,R,USER,FAULT,SEGMENT_INVALID,SWAPPED_OUT,7200,500,RW-,,,Segmentation Fault: Segment 6 (SWAPPED_OUT) đang ở trạng thái invalid (valid=0).
+P07,9,0,R,USER,FAULT,SEGMENT_NOT_FOUND,,,,,,,Segmentation Fault: Không tìm thấy Segment 9 trong bảng segment (STLR=8).
+P08,-2,10,R,USER,FAULT,INVALID_ADDRESS_FORMAT,,,,,,,segment_id âm (-2) không hợp lệ; phải >= 0.
+P09,,,R,USER,FAULT,INVALID_ADDRESS_FORMAT,,,,,,,offset không phải số nguyên hợp lệ (thập phân hoặc hex 0x...): 'abc'
+P10,,,Z,USER,FAULT,INVALID_ADDRESS_FORMAT,,,,,,,"Chế độ truy cập không hợp lệ: 'Z'. Chỉ chấp nhận R/READ, W/WRITE, hoặc X/EXEC."
